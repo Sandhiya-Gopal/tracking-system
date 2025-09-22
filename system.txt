@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real-Time Product Tracker</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    .product { margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; }
+    .status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>📦 Product Tracking Dashboard</h2>
+  <div id="productList"></div>
+
+  <h3>Add Product</h3>
+  <input type="text" id="productName" placeholder="Product name">
+  <select id="productStatus">
+    <option value="Ordered">Ordered</option>
+    <option value="Packed">Packed</option>
+    <option value="Shipped">Shipped</option>
+    <option value="Delivered">Delivered</option>
+  </select>
+  <button onclick="addProduct()">Add</button>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem('products')) || [];
+
+    function renderProducts() {
+      const list = document.getElementById('productList');
+      list.innerHTML = '';
+      products.forEach((p, index) => {
+        list.innerHTML += `
+          <div class="product">
+            <span>${p.name}</span> - 
+            <span class="status">${p.status}</span>
+            <select onchange="updateStatus(${index}, this.value)">
+              <option value="Ordered">Ordered</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <button onclick="deleteProduct(${index})">❌</button>
+          </div>
+        `;
+      });
+    }
+
+    function addProduct() {
+      const name = document.getElementById('productName').value;
+      const status = document.getElementById('productStatus').value;
+      if (name) {
+        products.push({ name, status });
+        localStorage.setItem('products', JSON.stringify(products));
+        renderProducts();
+        document.getElementById('productName').value = '';
+      }
+    }
+
+    function updateStatus(index, newStatus) {
+      products[index].status = newStatus;
+      localStorage.setItem('products', JSON.stringify(products));
+      renderProducts();
+    }
+
+    function deleteProduct(index) {
+      products.splice(index, 1);
+      localStorage.setItem('products', JSON.stringify(products));
+      renderProducts();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
